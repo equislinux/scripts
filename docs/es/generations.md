@@ -28,7 +28,10 @@ de la instalación.
 
 `/var/lib/x` es su propio subvolumen (`@xstate`), así los metadatos los ven
 todas las generaciones (los snapshots no los capturan). El manifiesto hashea
-`/etc` (`configs.etc_sha256`), y `x gen status` reporta el drift.
+`/etc` (`configs.etc_sha256`), y `x gen status` reporta el drift. El hash
+excluye archivos volátiles o gestionados por servicios (`resolv.conf`,
+`adjtime`, el keyring de pacman, la configuración de libvirt y `/etc/fstab`,
+cuyo subvolumen raíz se reescribe en cada snapshot arrancable).
 
 ## Layout
 

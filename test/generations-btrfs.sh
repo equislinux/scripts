@@ -116,6 +116,8 @@ mount -o "ro,subvol=/@snapshots/0002" "$LOOP" "$CHECKMNT"
 check "snapshot 0002 fstab points at itself" grep -q 'subvol=/@snapshots/0002' "$CHECKMNT/etc/fstab"
 check "snapshot 0002 fstab drops the old subvolid" grep -q 'subvolid=' "$CHECKMNT/etc/fstab"
 check "snapshot 0002 captures v2" test "$(cat "$CHECKMNT/etc/app.conf")" = "v2"
+check "etc hash ignores the generation-specific fstab" \
+    test "$(xgen_hash_tree "$X_GEN_ROOT/etc")" = "$(xgen_hash_tree "$X_GEN_SNAPSHOTS/0002/etc")"
 umount "$CHECKMNT"
 rmdir "$CHECKMNT"
 CHECKMNT=""

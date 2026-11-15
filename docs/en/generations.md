@@ -29,7 +29,8 @@ end of the installation.
 generation (it is not captured by the snapshots). The manifest hashes `/etc`
 (`configs.etc_sha256`), so `x gen status` reports drift. Volatile or
 service-managed files are excluded from that hash (`resolv.conf`, `adjtime`,
-the pacman keyring and the libvirt-managed configuration tree).
+the pacman keyring, the libvirt-managed configuration tree and `/etc/fstab`,
+whose root subvolume is rewritten for each bootable snapshot).
 
 ## Layout
 

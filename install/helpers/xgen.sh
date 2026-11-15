@@ -172,7 +172,7 @@ xgen_hash_tree() {
         find . -xdev -type f \
             ! -name '.pwd.lock' ! -name 'mtab' ! -name '.updated' \
             ! -name 'resolv.conf' ! -name 'adjtime' ! -name 'ld.so.cache' \
-            ! -path './pacman.d/gnupg/*' \
+            ! -path './fstab' ! -path './pacman.d/gnupg/*' \
             ! -path './libvirt/*' \
             -print0 2>/dev/null \
             | LC_ALL=C sort -z \
