@@ -117,12 +117,22 @@ xgen_gen_ids() {
     done | LC_ALL=C sort -n
 }
 
+# Generation ids are the zero-padded numbers allocated by xgen_id_next
+# (0001, 0002, ...). Validate them before interpolating one into a path.
+xgen_valid_id() {
+    [[ "$1" =~ ^[0-9]{4,}$ ]]
+}
+
+xgen_require_id() {
+    xgen_valid_id "$1" || xgen_die "invalid generation id '$1' (expected at least four digits)"
+}
+
 xgen_id_next() {
     local d id max=0
     for d in "$X_GEN_DIR"/* "$X_GEN_SNAPSHOTS"/*; do
         [[ -e "$d" ]] || continue
         id="$(basename "$d")"
-        [[ "$id" =~ ^[0-9]{4,}$ ]] || continue
+        xgen_valid_id "$id" || continue
         (( 10#$id > max )) && max=$((10#$id))
     done
     printf '%04d\n' "$((max + 1))"
@@ -1025,6 +1035,7 @@ xgen_rollback() {
     local target="${1:-}" no_safety="${2:-0}"
     local backend running
     [[ -n "$target" ]] || xgen_die "usage: x gen rollback <id> [--no-safety]"
+    xgen_require_id "$target"
     backend="$(xgen_backend)"
     [[ "$backend" != "off" ]] || xgen_die "generations are not supported on this system"
     if [[ "$backend" == "btrfs" && "$(id -u)" -ne 0 ]]; then
@@ -1055,6 +1066,8 @@ xgen_rollback() {
 xgen_diff() {
     local a="$1" b="$2"
     [[ -n "$a" && -n "$b" ]] || xgen_die "usage: x gen diff <id-a> <id-b>"
+    xgen_require_id "$a"
+    xgen_require_id "$b"
     [[ -f "$(xgen_manifest_path "$a")" ]] || xgen_die "generation $a not found"
     [[ -f "$(xgen_manifest_path "$b")" ]] || xgen_die "generation $b not found"
     xgen_check_state_readable
@@ -1146,6 +1159,7 @@ xgen_diff() {
 xgen_verify() {
     local id="${1:-$(xgen_current)}" drift=0
     [[ -n "$id" ]] || xgen_die "no generation to verify; pass an id"
+    xgen_require_id "$id"
     [[ -f "$(xgen_manifest_path "$id")" ]] || xgen_die "generation $id not found"
     xgen_check_state_readable
 
@@ -1270,6 +1284,7 @@ xgen_verify() {
 xgen_pin() {
     local id="$1" unpin="${2:-0}"
     [[ -n "$id" ]] || xgen_die "usage: x gen pin <id> [--unpin]"
+    xgen_require_id "$id"
     [[ -f "$(xgen_manifest_path "$id")" ]] || xgen_die "generation $id not found"
     xgen_check_state_readable
     if [[ "$unpin" == "1" || "$unpin" == "--unpin" ]]; then
@@ -1563,6 +1578,7 @@ xgen_export() {
     shift "$n"
     local -a recipients=("$@")
     [[ -n "$id" ]] || xgen_die "usage: x gen export <id> [--out FILE] [--with-data] [--sign] [--encrypt|--encrypt-to KEY]"
+    xgen_require_id "$id"
     [[ -f "$(xgen_manifest_path "$id")" ]] || xgen_die "generation $id not found"
     case "$enc" in
         none|sym|recip) ;;
@@ -1769,7 +1785,7 @@ xgen_import() {
         xgen_die "invalid bundle: no generation id in manifest.json"
     fi
 
-    if [[ ! "$id" =~ ^[0-9]{4,}$ ]]; then
+    if ! xgen_valid_id "$id"; then
         rm -rf "$tmpdir"
         xgen_die "invalid bundle: generation id must contain at least four digits"
     fi
@@ -1941,6 +1957,7 @@ xgen_snapshot_mount() {
 xgen_restore() {
     local id="$1" path="$2" dest="${3:-}" rel
     [[ -n "$id" && -n "$path" ]] || xgen_die "usage: x gen restore <path> [--from ID]"
+    xgen_require_id "$id"
     xgen_check_state_readable
     if ! xgen_is_safe_relpath "$path"; then
         xgen_die "path escapes the snapshot: $path"
@@ -1974,6 +1991,7 @@ xgen_restore_pkg() {
     local pkg="$1" id="$2" dest="${3:-}"
     [[ -n "$pkg" && -n "$id" ]] || xgen_die "usage: x gen restore --pkg <name> [--from ID]"
     [[ "$pkg" != */* ]] || xgen_die "invalid package name: $pkg"
+    xgen_require_id "$id"
     xgen_check_state_readable
 
     local snap mnt="" root dbdir files count=0 rel src target prefix
