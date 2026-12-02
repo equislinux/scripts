@@ -128,6 +128,28 @@ env X_GEN_BACKEND=dir X_GEN_BOOT=off \
     X_GEN_CURRENT="$E/state/current" X_GEN_SNAPSHOTS="$E/snapshots" \
     bash "$SRC/bin/x-gen-import.sh" "$TMP/datab.tar.gz" --allow-metadata-only >/dev/null 2>&1
 check "--allow-metadata-only imports the metadata" test -f "$E/state/generations/0001/manifest.json"
+invalid_fixture="$TMP/invalid-id-fixture"
+invalid_target="$TMP/invalid-id-target"
+mkdir -p "$invalid_fixture" "$invalid_target"/{root,state/generations,snapshots}
+
+manifest_entry="$(tar -tzf "$TMP/datab.tar.gz" | awk '/^(\.\/)?manifest\.json$/ { print }')"
+tar -xOzf "$TMP/datab.tar.gz" "$manifest_entry" |
+    sed -E 's/("id":[[:space:]]*)"0001"/\1"invalid"/' > "$invalid_fixture/manifest.json"
+tar -czf "$TMP/invalid-id.tar.gz" -C "$invalid_fixture" manifest.json
+
+if env X_GEN_BACKEND=dir X_GEN_BOOT=off \
+    X_GEN_ROOT="$invalid_target/root" X_GEN_STATE="$invalid_target/state" \
+    X_GEN_DIR="$invalid_target/state/generations" \
+    X_GEN_CURRENT="$invalid_target/state/current" X_GEN_SNAPSHOTS="$invalid_target/snapshots" \
+    bash "$SRC/bin/x-gen-import.sh" "$TMP/invalid-id.tar.gz" --allow-metadata-only \
+    >"$TMP/invalid-id.log" 2>&1; then
+    check "nonnumeric generation id is rejected" false
+else
+    check "nonnumeric generation id is rejected" \
+        grep -Fq 'invalid bundle: generation id must contain at least four digits' "$TMP/invalid-id.log"
+fi
+check "invalid id leaves the generations directory empty" \
+    test -z "$(find "$invalid_target/state/generations" -mindepth 1 -maxdepth 1 -print -quit)"
 
 if X_GEN_SIGN_KEY= bash "$SRC/bin/x-gen-export.sh" 0001 --out "$TMP/unsigned.tar.gz" --sign >/dev/null 2>&1; then
     check "--sign without a key fails" false

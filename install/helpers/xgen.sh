@@ -1769,6 +1769,11 @@ xgen_import() {
         xgen_die "invalid bundle: no generation id in manifest.json"
     fi
 
+    if [[ ! "$id" =~ ^[0-9]{4,}$ ]]; then
+        rm -rf "$tmpdir"
+        xgen_die "invalid bundle: generation id must contain at least four digits"
+    fi
+
     local dir
     dir="$(xgen_gen_dir "$id")"
     if [[ -e "$dir" && "$force" != "1" ]]; then
