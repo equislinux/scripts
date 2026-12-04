@@ -1,7 +1,7 @@
 # Maintainer: Xscriptor <dev@xscriptor.com>
 pkgname=x-scripts
 pkgver=0.1.0
-pkgrel=53
+pkgrel=57
 pkgdesc="x provisioning payload and CLI (reboot)"
 arch=('any')
 url="https://github.com/equislinux/scripts"
@@ -23,7 +23,7 @@ package() {
     local dest="$pkgdir/usr/share/x"
     install -d "$dest" "$pkgdir/usr/bin"
 
-    for d in bin install skel etc config hardware tools migrations themes hooks; do
+    for d in bin install skel etc config hardware tools migrations themes hooks legacy; do
         [ -e "$startdir/../$d" ] && cp -a "$startdir/../$d" "$dest/"
     done
 

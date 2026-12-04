@@ -1,0 +1,22 @@
+# Local build and test artifacts
+.tmp/
+.cache/
+*.log
+packaging/src/
+packaging/pkg/
+packaging/*.pkg.tar.zst
+packaging/*.pkg.tar.zst.sig
+
+# Python scratch files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Editors and OS noise
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store

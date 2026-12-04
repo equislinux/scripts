@@ -5,7 +5,7 @@
 set -euo pipefail
 
 X_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$X_ROOT/install/helpers/xgen.sh"
+source "$X_ROOT/legacy/xgen.sh"
 
 ID=""
 OUT=""

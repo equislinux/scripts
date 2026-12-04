@@ -33,7 +33,7 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen.sh"
+source "$SRC/legacy/xgen.sh"
 
 mkdir -p "$X_GEN_ROOT/etc" "$X_GEN_ROOT/usr/lib/modules/6.9.0-test"
 printf 'export-host\n' > "$X_GEN_ROOT/etc/hostname"
@@ -128,6 +128,63 @@ env X_GEN_BACKEND=dir X_GEN_BOOT=off \
     X_GEN_CURRENT="$E/state/current" X_GEN_SNAPSHOTS="$E/snapshots" \
     bash "$SRC/bin/x-gen-import.sh" "$TMP/datab.tar.gz" --allow-metadata-only >/dev/null 2>&1
 check "--allow-metadata-only imports the metadata" test -f "$E/state/generations/0001/manifest.json"
+invalid_fixture="$TMP/invalid-id-fixture"
+invalid_target="$TMP/invalid-id-target"
+mkdir -p "$invalid_fixture" "$invalid_target"/{root,state/generations,snapshots}
+
+manifest_entry="$(tar -tzf "$TMP/datab.tar.gz" | awk '/^(\.\/)?manifest\.json$/ { print }')"
+tar -xOzf "$TMP/datab.tar.gz" "$manifest_entry" |
+    sed -E 's/("id":[[:space:]]*)"0001"/\1"invalid"/' > "$invalid_fixture/manifest.json"
+tar -czf "$TMP/invalid-id.tar.gz" -C "$invalid_fixture" manifest.json
+
+if env X_GEN_BACKEND=dir X_GEN_BOOT=off \
+    X_GEN_ROOT="$invalid_target/root" X_GEN_STATE="$invalid_target/state" \
+    X_GEN_DIR="$invalid_target/state/generations" \
+    X_GEN_CURRENT="$invalid_target/state/current" X_GEN_SNAPSHOTS="$invalid_target/snapshots" \
+    bash "$SRC/bin/x-gen-import.sh" "$TMP/invalid-id.tar.gz" --allow-metadata-only \
+    >"$TMP/invalid-id.log" 2>&1; then
+    check "nonnumeric generation id is rejected" false
+else
+    check "nonnumeric generation id is rejected" \
+        grep -Fq 'invalid bundle: generation id must contain at least four digits' "$TMP/invalid-id.log"
+fi
+check "invalid id leaves the generations directory empty" \
+    test -z "$(find "$invalid_target/state/generations" -mindepth 1 -maxdepth 1 -print -quit)"
+check "invalid id leaves the snapshots directory empty" \
+    test -z "$(find "$invalid_target/snapshots" -mindepth 1 -maxdepth 1 -print -quit)"
+
+echo "== invalid ids on commands =="
+ID_ENV=(env X_GEN_BACKEND=dir X_GEN_BOOT=off \
+    X_GEN_ROOT="$TMP/ids/root" X_GEN_STATE="$TMP/ids/state" \
+    X_GEN_DIR="$TMP/ids/state/generations" X_GEN_CURRENT="$TMP/ids/state/current" \
+    X_GEN_SNAPSHOTS="$TMP/ids/snapshots")
+mkdir -p "$TMP/ids/root" "$TMP/ids/state/generations" "$TMP/ids/snapshots"
+
+reject_invalid_id() {
+    local desc="$1"
+    shift
+    local out
+    if out="$("$@" 2>&1)"; then
+        check "$desc" false
+    else
+        check "$desc" grep -Fq 'invalid generation id' <<< "$out"
+    fi
+}
+
+reject_invalid_id "export rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-export.sh" "../../escape" --out "$TMP/never.tar.gz"
+reject_invalid_id "rollback rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-rollback.sh" "../../escape"
+reject_invalid_id "pin rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-pin.sh" "../../escape"
+reject_invalid_id "verify rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-verify.sh" "../../escape"
+reject_invalid_id "diff rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-diff.sh" "../../escape" 0001
+reject_invalid_id "restore rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-restore.sh" /etc/hostname --from "../../escape" --dest "$TMP/never-restore"
+reject_invalid_id "restore --pkg rejects an invalid id" \
+    "${ID_ENV[@]}" bash "$SRC/bin/x-gen-restore.sh" --pkg nano --from "../../escape" --dest "$TMP/never-pkg"
 
 if X_GEN_SIGN_KEY= bash "$SRC/bin/x-gen-export.sh" 0001 --out "$TMP/unsigned.tar.gz" --sign >/dev/null 2>&1; then
     check "--sign without a key fails" false

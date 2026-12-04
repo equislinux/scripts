@@ -31,8 +31,8 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen.sh"
-source "$SRC/install/helpers/xgen-system.sh"
+source "$SRC/legacy/xgen.sh"
+source "$SRC/legacy/xgen-system.sh"
 
 mkdir -p "$X_GEN_ROOT/etc" "$X_STATE_DIR"
 printf 'old-host\n' > "$X_GEN_ROOT/etc/hostname"

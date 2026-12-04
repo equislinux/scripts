@@ -82,7 +82,7 @@ printf 'initrd\n' > "$X_GEN_ROOT/boot/initramfs-linux.img"
 printf 'default x.conf\ntimeout 5\n' > "$X_GEN_ROOT/boot/loader/loader.conf"
 printf 'keep me\n' > "$X_GEN_ROOT/home/keep.txt"
 
-source "$SRC/install/helpers/xgen.sh"
+source "$SRC/legacy/xgen.sh"
 
 check "subvol prefix is derived from the mount" test "$(xgen_subvol_prefix)" = "/@snapshots"
 

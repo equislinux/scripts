@@ -45,9 +45,9 @@ else
         test "$(basename "$pkg")" = "$expected"
     listing="$(tar -tf "$pkg")"
     for f in \
-        usr/share/x/install/helpers/xgen.sh \
-        usr/share/x/install/helpers/xgen-home.sh \
-        usr/share/x/install/helpers/xgen-system.sh \
+        usr/share/x/legacy/xgen.sh \
+        usr/share/x/legacy/xgen-home.sh \
+        usr/share/x/legacy/xgen-system.sh \
         usr/share/x/install/helpers/pkg.sh \
         usr/share/x/bin/x-gen-new.sh \
         usr/share/x/bin/x-gen-boot.sh \
@@ -58,12 +58,12 @@ else
     do
         check "payload contains $f" grep -qxF "$f" <<< "$listing"
     done
-    tar -xOf "$pkg" usr/share/x/install/helpers/xgen.sh > "$TMP/xgen.sh"
-    check "xgen.sh matches the branch" cmp -s "$TMP/xgen.sh" "$SRC/install/helpers/xgen.sh"
-    tar -xOf "$pkg" usr/share/x/install/helpers/xgen-home.sh > "$TMP/xgen-home.sh"
-    check "xgen-home.sh matches the branch" cmp -s "$TMP/xgen-home.sh" "$SRC/install/helpers/xgen-home.sh"
-    tar -xOf "$pkg" usr/share/x/install/helpers/xgen-system.sh > "$TMP/xgen-system.sh"
-    check "xgen-system.sh matches the branch" cmp -s "$TMP/xgen-system.sh" "$SRC/install/helpers/xgen-system.sh"
+    tar -xOf "$pkg" usr/share/x/legacy/xgen.sh > "$TMP/xgen.sh"
+    check "xgen.sh matches the branch" cmp -s "$TMP/xgen.sh" "$SRC/legacy/xgen.sh"
+    tar -xOf "$pkg" usr/share/x/legacy/xgen-home.sh > "$TMP/xgen-home.sh"
+    check "xgen-home.sh matches the branch" cmp -s "$TMP/xgen-home.sh" "$SRC/legacy/xgen-home.sh"
+    tar -xOf "$pkg" usr/share/x/legacy/xgen-system.sh > "$TMP/xgen-system.sh"
+    check "xgen-system.sh matches the branch" cmp -s "$TMP/xgen-system.sh" "$SRC/legacy/xgen-system.sh"
 fi
 
 echo "== bundled payload (x repo) =="

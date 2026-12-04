@@ -63,7 +63,7 @@ X_HYPRLAND=0 bash install/user.sh
   differs is moved to `<file>.bak.<ts>` before the new version is copied.
   Idempotent: unchanged files are left alone and no extra backup is made.
 
-`install/helpers/xgen.sh` — generation engine (btrfs snapshot + manifest):
+`legacy/xgen.sh` — generation engine (btrfs snapshot + manifest):
 
 - `xgen_new` — creates a generation (snapshot, manifest, package/service
   captures, kernel archive).
@@ -73,7 +73,7 @@ X_HYPRLAND=0 bash install/user.sh
   compare the live system and restore files/directories. Full contract in
   `generations.md`.
 
-`install/helpers/xgen-home.sh` — home generations (dotfile copies, no root, no
+`legacy/xgen-home.sh` — home generations (dotfile copies, no root, no
 btrfs): `hgen_new`, `hgen_list`, `hgen_status`, `hgen_diff`, `hgen_restore`
 and `hgen_prune`, backing the `x home` commands. `user-seed.sh` records a
 `pre-setup` capture before touching dotfiles and `x update` records a

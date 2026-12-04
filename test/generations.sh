@@ -28,7 +28,7 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen.sh"
+source "$SRC/legacy/xgen.sh"
 
 # Fake root tree with the pieces the manifest inspects.
 mkdir -p "$X_GEN_ROOT/etc" "$X_GEN_ROOT/home/user/.config" \
