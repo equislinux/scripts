@@ -5,7 +5,7 @@
 set -euo pipefail
 
 X_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$X_ROOT/install/helpers/xgen.sh"
+source "$X_ROOT/legacy/xgen.sh"
 
 if [[ $# -eq 2 && "$1" != -* ]]; then
     xgen_diff "$1" "$2"

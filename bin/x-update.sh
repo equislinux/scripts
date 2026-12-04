@@ -6,7 +6,7 @@ set -euo pipefail
 
 X_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 X_BIN="${X_BIN:-$X_ROOT/bin}"
-source "$X_ROOT/install/helpers/xgen.sh"
+source "$X_ROOT/legacy/xgen.sh"
 source "$X_ROOT/install/helpers/pkg.sh"
 
 generation() { # reason label

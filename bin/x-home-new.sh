@@ -5,7 +5,7 @@
 set -euo pipefail
 
 X_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$X_ROOT/install/helpers/xgen-home.sh"
+source "$X_ROOT/legacy/xgen-home.sh"
 
 LABEL=""
 while [[ $# -gt 0 ]]; do

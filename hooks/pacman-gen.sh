@@ -27,7 +27,7 @@ fi
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 X_PAYLOAD="${X_PAYLOAD_DIR:-$SELF_DIR/..}"
-source "$X_PAYLOAD/install/helpers/xgen.sh"
+source "$X_PAYLOAD/legacy/xgen.sh"
 
 if [[ -z "$(xgen_current)" ]]; then
     exit 0
@@ -58,13 +58,30 @@ pkg_manager() {
 }
 
 manager="$(pkg_manager)"
-cli="${X_GEN_CLI:-/usr/bin/x}"
+# The package manager that invoked the hook is authoritative for package
+# capture; otherwise a stale xpm mirror on the pacman backend can hide changes.
+export X_PKG_BACKEND="$manager"
 
 case "$phase" in
-    pre)  exec bash "$cli" gen new --reason "$manager-pre" --label safety ;;
-    post) exec bash "$cli" gen new --reason "$manager" ;;
+    pre)  reason="$manager-pre"; label="safety" ;;
+    post) reason="$manager" ;;
     *)
         echo "pacman-gen.sh: unknown phase '$phase' (use pre or post)" >&2
         exit 2
         ;;
 esac
+
+# Prefer the Rust engine when it is installed. Keep the historical Bash path as
+# a fallback for older targets that have not received the xgen package yet.
+if command -v xgen >/dev/null 2>&1; then
+    if [[ -n "${label:-}" ]]; then
+        exec xgen auto --reason "$reason" --label "$label"
+    fi
+    exec xgen auto --reason "$reason"
+fi
+
+cli="${X_GEN_CLI:-/usr/bin/x}"
+if [[ -n "${label:-}" ]]; then
+    exec bash "$cli" gen new --reason "$reason" --label "$label"
+fi
+exec bash "$cli" gen new --reason "$reason"

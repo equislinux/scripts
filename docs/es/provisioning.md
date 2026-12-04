@@ -66,7 +66,7 @@ X_HYPRLAND=0 bash install/user.sh
   nueva. Idempotente: los archivos sin cambios se dejan igual y no se genera
   un backup extra.
 
-`install/helpers/xgen.sh` — motor de generaciones (snapshot btrfs + manifiesto):
+`legacy/xgen.sh` — motor de generaciones (snapshot btrfs + manifiesto):
 
 - `xgen_new` — crea una generación (snapshot, manifiesto, capturas de
   paquetes/servicios, archivo del kernel).
@@ -77,7 +77,7 @@ X_HYPRLAND=0 bash install/user.sh
   generaciones, comparan el sistema vivo y restauran archivos/directorios.
   Contrato completo en `generations.md`.
 
-`install/helpers/xgen-home.sh` — generaciones de home (copias de dotfiles, sin
+`legacy/xgen-home.sh` — generaciones de home (copias de dotfiles, sin
 root ni btrfs): `hgen_new`, `hgen_list`, `hgen_status`, `hgen_diff`,
 `hgen_restore` y `hgen_prune`, que respaldan los comandos `x home`.
 `user-seed.sh` registra una captura `pre-setup` antes de tocar dotfiles y

@@ -33,7 +33,7 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen.sh"
+source "$SRC/legacy/xgen.sh"
 
 mkdir -p "$X_GEN_ROOT/etc" "$X_GEN_ROOT/usr/lib/modules/6.9.0-test"
 printf 'export-host\n' > "$X_GEN_ROOT/etc/hostname"

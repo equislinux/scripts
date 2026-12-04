@@ -31,7 +31,7 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen.sh"
+source "$SRC/legacy/xgen.sh"
 
 # Fake root tree + fake ESP with both systemd-boot and GRUB layouts.
 mkdir -p "$X_GEN_ROOT/etc" "$X_GEN_ROOT/usr/lib/modules/6.9.0-test" \

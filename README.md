@@ -6,6 +6,7 @@ installer). It lives alongside the distro in `equislinux/x` and the tooling in
 
 ## Contents
 
+- `legacy/` — original Bash generation engine kept as the compatibility fallback.
 - `install/` — phase orchestrators (config, hardware, login,
   post-install, user) and idempotent sync helpers.
 - `skel/` + `etc/` + `config/` — dotfile seeds: `/etc/skel`, `/etc`

@@ -9,7 +9,8 @@ see ADR-0001/ADR-0003 in `DECISIONS.md` at the workspace root).
 |------|------|
 | `bin/` | `x` CLI (dispatcher + `x-*.sh` subcommands by convention). See `docs/CLI.md`. |
 | `install/` | Provisioning orchestrators per phase. |
-| `install/helpers/` | Bash libraries: `common.sh` (log/privileges/root), `sync.sh` (idempotent tree sync), `xgen.sh` (system generations: btrfs snapshot + manifest) and `xgen-home.sh` (home generations: dotfile copies). |
+| `install/helpers/` | Active Bash libraries: `common.sh` (log/privileges/root), `sync.sh` (idempotent tree sync), `pkg.sh`, `xkernel.sh`, `agents.sh`. |
+| `legacy/` | Original Bash generation engine (`xgen.sh`, `xgen-home.sh`, `xgen-system.sh`); kept only as the compatibility fallback while `x gen` is migrated to Rust `xgen`. |
 | `install/system.sh` | Root entry: chains `config.sh` → `hardware.sh` → `login.sh` → `post-install.sh`. |
 | `install/config.sh` | Root: seeds `/etc/skel` from `skel/` and applies the `/etc` overlay from `etc/`. |
 | `install/hardware.sh` | Root: detects/runs the modules under `hardware/`. |

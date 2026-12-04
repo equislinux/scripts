@@ -4,7 +4,7 @@ set -euo pipefail
 # Dotfile seeding for the current user (invoked from install/user.sh).
 source "$(dirname "${BASH_SOURCE[0]}")/helpers/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/helpers/sync.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/helpers/xgen-home.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../legacy/xgen-home.sh"
 
 SKEL_DIR="${X_SKEL_DIR:-/etc/skel}"
 CONFIG_SEED="${X_CONFIG_SEED:-$X_ROOT/config}"

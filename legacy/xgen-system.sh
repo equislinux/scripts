@@ -16,7 +16,7 @@
 # Requires xgen.sh to be sourced first.
 
 # shellcheck source=pkg.sh
-source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pkg.sh"
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../install/helpers/pkg.sh"
 
 XSYSTEM_ROOT="${X_GEN_ROOT:-/}"
 

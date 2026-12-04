@@ -31,7 +31,7 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen.sh"
+source "$SRC/legacy/xgen.sh"
 
 # Fake ESP with two kernels and their modules dirs (pkgbase files).
 mkdir -p "$X_GEN_ROOT/etc" "$X_GEN_ROOT/boot/loader/entries" "$X_GEN_ROOT/boot/grub" \

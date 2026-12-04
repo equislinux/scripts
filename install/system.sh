@@ -4,7 +4,7 @@ set -euo pipefail
 # System provisioning entry (root). Orchestrates the phases
 # config -> hardware -> login -> post-install.
 source "$(dirname "${BASH_SOURCE[0]}")/helpers/common.sh"
-source "$(dirname "${BASH_SOURCE[0]}")/helpers/xgen.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../legacy/xgen.sh"
 
 x_require_root
 

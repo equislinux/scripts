@@ -23,7 +23,7 @@ check() {
     fi
 }
 
-source "$SRC/install/helpers/xgen-home.sh"
+source "$SRC/legacy/xgen-home.sh"
 
 mkdir -p "$X_HGEN_HOME/.config/app" "$X_HGEN_HOME/.config/BraveSoftware/Cache"
 printf 'v1\n' > "$X_HGEN_HOME/.config/app/app.conf"
